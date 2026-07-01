@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FINANSAMI – Evaluación de Certificación</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #111;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .wrap { width: 100%; max-width: 620px; }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* HERO */
+    .hero {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+    .logo-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .logo-icon {
+      background: #F5C518;
+      border-radius: 8px;
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-icon span { font-size: 22px; font-weight: 800; color: #1a1a1a; }
+    .logo-text { font-size: 22px; font-weight: 700; color: #fff; letter-spacing: 1.5px; }
+    .hero h1 { font-size: 19px; font-weight: 600; color: #F5C518; margin-bottom: 6px; }
+    .hero p { font-size: 14px; color: #888; }
+
+    /* INFO CARDS */
+    .info-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+    }
+    .info-card {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+    .info-card .num { font-size: 26px; font-weight: 700; color: #F5C518; }
+    .info-card .lbl { font-size: 12px; color: #666; margin-top: 4px; }
+
+    /* NAME */
+    .name-section {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .name-section label {
+      font-size: 13px;
+      color: #888;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .name-section input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #2e2e2e;
+      background: #111;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .name-section input:focus { border-color: #F5C518; }
+    .name-section input::placeholder { color: #444; }
+
+    /* BOTONES */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: #F5C518;
+      color: #1a1a1a;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .btn-outline {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: #888;
+      font-size: 15px;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+      margin-top: 10px;
+    }
+    .btn-outline:hover { border-color: #555; color: #fff; }
+
+    /* QUIZ */
+    .progress-wrap {
+      background: #2e2e2e;
+      border-radius: 99px;
+      height: 5px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 5px;
+      background: #F5C518;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .q-counter { font-size: 13px; color: #666; }
+    .q-section {
+      font-size: 11px;
+      background: #F5C518;
+      color: #1a1a1a;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 500;
+      color: #fff;
+      line-height: 1.55;
+      margin-bottom: 1.25rem;
+    }
+
+    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1.5rem; }
+
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      background: #1a1a1a;
+    }
+    .opt:hover:not(.bloqueada) { border-color: #F5C518; background: #1f1f1f; }
+    .opt.selected { border-color: #F5C518; background: #F5C5181a; }
+    .opt.correct { border-color: #22c55e; background: #22c55e12; }
+    .opt.wrong { border-color: #ef4444; background: #ef444412; }
+    .opt.bloqueada { cursor: default; }
+
+    .opt-letter {
+      min-width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #2e2e2e;
+      border: 1px solid #3e3e3e;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 600; color: #888;
+      flex-shrink: 0;
+    }
+    .opt.selected .opt-letter { background: #F5C518; border-color: #F5C518; color: #1a1a1a; }
+    .opt.correct .opt-letter { background: #22c55e; border-color: #22c55e; color: #fff; }
+    .opt.wrong .opt-letter { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+    .opt-text { font-size: 14px; color: #ccc; line-height: 1.5; padding-top: 4px; }
+
+    .btn-next {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      color: #F5C518;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1.5px solid #F5C518;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      display: none;
+    }
+    .btn-next:hover { background: #F5C518; color: #1a1a1a; }
+    .btn-next.visible { display: block; }
+
+    /* RESULTADO */
+    .result-hero {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+    .result-emoji { font-size: 52px; margin-bottom: 1rem; }
+    .result-titulo { font-size: 22px; font-weight: 600; margin-bottom: 0.5rem; }
+    .result-hero.pass .result-titulo { color: #F5C518; }
+    .result-hero.fail .result-titulo { color: #ef4444; }
+    .result-pct { font-size: 54px; font-weight: 700; color: #fff; line-height: 1; }
+    .result-pct span { font-size: 20px; color: #666; font-weight: 400; }
+    .result-sub { font-size: 14px; color: #666; margin-top: 8px; }
+
+    .score-box {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 14px;
+      color: #666;
+      border-bottom: 1px solid #2e2e2e;
+    }
+    .score-row:last-child { border-bottom: none; font-weight: 600; color: #fff; font-size: 15px; }
+    .score-row .val { color: #ccc; }
+    .score-row:last-child .val { font-weight: 700; }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.75rem; }
+      .hero { padding: 2rem 1.25rem; }
+      .q-text { font-size: 15px; }
+      .opt-text { font-size: 13px; }
+      .result-pct { font-size: 44px; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- PANTALLA 1: INICIO -->
+  <div class="screen active" id="screen-inicio">
+    <div class="hero">
+      <div class="logo-box">
+        <div class="logo-icon"><span>F</span></div>
+        <div class="logo-text">FINANSAMI</div>
+      </div>
+      <h1>Evaluación de Certificación</h1>
+      <p>Finanzas Personales vs. Finanzas del Negocio</p>
+    </div>
+
+    <div class="info-cards">
+      <div class="info-card"><div class="num">15</div><div class="lbl">Preguntas</div></div>
+      <div class="info-card"><div class="num">70%</div><div class="lbl">Para aprobar</div></div>
+      <div class="info-card"><div class="num">PDF</div><div class="lbl">Certificado</div></div>
+    </div>
+
+    <div class="name-section">
+      <label>Ingresa tu nombre completo para el certificado</label>
+      <input type="text" id="nombre-input" placeholder="Ej: María García López" oninput="checkName()" />
+    </div>
+
+    <button class="btn-primary" id="btn-start" disabled onclick="iniciarQuiz()">
+      Comenzar evaluación
+    </button>
+  </div>
+
+  <!-- PANTALLA 2: QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+    <div class="q-header">
+      <div class="q-counter" id="q-counter">Pregunta 1 de 15</div>
+      <div class="q-section" id="q-section">SECCIÓN</div>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <button class="btn-next" id="btn-next" onclick="siguientePregunta()">Siguiente →</button>
+  </div>
+
+  <!-- PANTALLA 3: RESULTADO -->
+  <div class="screen" id="screen-result">
+    <div class="result-hero" id="result-hero">
+      <div class="result-emoji" id="result-emoji"></div>
+      <div class="result-titulo" id="result-titulo"></div>
+      <div class="result-pct" id="result-pct"></div>
+      <div class="result-sub" id="result-sub"></div>
+    </div>
+
+    <div class="score-box">
+      <div class="score-row"><span>Respuestas correctas</span><span class="val" id="res-correctas"></span></div>
+      <div class="score-row"><span>Respuestas incorrectas</span><span class="val" id="res-incorrectas"></span></div>
+      <div class="score-row"><span>Puntaje obtenido</span><span class="val" id="res-puntaje"></span></div>
+      <div class="score-row"><span>Resultado final</span><span class="val" id="res-resultado"></span></div>
+    </div>
+
+    <button class="btn-primary" id="btn-cert" onclick="generarCertificado()" style="display:none">
+      Descargar certificado PDF
+    </button>
+    <button class="btn-outline" onclick="reiniciar()">Volver al inicio</button>
+  </div>
+
+</div>
+
+<script>
+const preguntas = [
+  {
+    seccion: "PILARES",
+    texto: "¿Cuáles son los 3 pilares del emprendedor financieramente sólido?",
+    opciones: ["Ventas, Marketing y Producción","Ahorro, Inversión y Protección","Crédito, Deuda y Expansión","Liquidez, Rentabilidad y Crecimiento"],
+    correcta: 1
+  },
+  {
+    seccion: "AHORRO",
+    texto: "Según el principio FINANSAMI, ¿cuándo debes ahorrar?",
+    opciones: ["Al final del mes, con lo que sobra","Solo cuando el negocio va bien","Antes de gastar, separando un porcentaje fijo","Cuando ya tienes todas las deudas pagadas"],
+    correcta: 2
+  },
+  {
+    seccion: "AHORRO",
+    texto: "¿Cuál es el porcentaje mínimo de ahorro recomendado en el taller?",
+    opciones: ["5% de tus ingresos","10% de tus ingresos","20% de tus ingresos","15% de tus ingresos"],
+    correcta: 1
+  },
+  {
+    seccion: "PROTECCIÓN",
+    texto: "¿Cuántos meses de gastos fijos deberías tener como meta en tu fondo de contingencia?",
+    opciones: ["1 mes","6 meses","12 meses","3 meses"],
+    correcta: 3
+  },
+  {
+    seccion: "FINANZAS",
+    texto: "¿Cuál de los siguientes gastos corresponde a las FINANZAS DEL NEGOCIO?",
+    opciones: ["Alimentación personal","Alquiler de vivienda","Pago a proveedores","Salud y bienestar personal"],
+    correcta: 2
+  },
+  {
+    seccion: "FINANZAS",
+    texto: "¿Cuál es la 'Regla de Oro' del emprendedor financiero?",
+    opciones: ["Reinvertir el 50% de las ganancias","Ahorrar antes de invertir","Nunca mezclar el dinero personal con el dinero del negocio","Tener siempre dos empleados mínimo"],
+    correcta: 2
+  },
+  {
+    seccion: "RETIROS",
+    texto: "Si necesitas retirar dinero del negocio para uso personal, ¿cuál es la opción MÁS RECOMENDADA?",
+    opciones: ["Tomar lo que necesitas de la caja sin registrarlo","Usar la tarjeta del negocio para gastos personales","Pedir prestado a un familiar","Definirte un sueldo fijo mensual como propietario"],
+    correcta: 3
+  },
+  {
+    seccion: "ERRORES",
+    texto: "¿Qué consecuencia tiene sacar dinero de la caja sin registrarlo?",
+    opciones: ["Aumenta la rentabilidad del negocio","Mejora el flujo de caja","Genera una falsa percepción de mayor utilidad","Permite pagar menos impuestos"],
+    correcta: 2
+  },
+  {
+    seccion: "ERRORES",
+    texto: "Un emprendedor factura S/ 5,000, tiene costos de S/ 3,200 y retiros no registrados de S/ 900. ¿Cuál es su utilidad REAL?",
+    opciones: ["S/ 5,000","S/ 1,800","S/ 3,200","S/ 900"],
+    correcta: 3
+  },
+  {
+    seccion: "PRÁCTICAS",
+    texto: "¿Cómo se calcula el sueldo mínimo recomendado para el propietario?",
+    opciones: ["El 30% de las ventas totales del negocio","Lo que el negocio tenga disponible al final del mes","Gastos personales mensuales + margen de holgura del 10-20%","El doble del sueldo mínimo vital"],
+    correcta: 2
+  },
+  {
+    seccion: "PRÁCTICAS",
+    texto: "¿Con qué frecuencia se recomienda revisar los presupuestos personal y del negocio?",
+    opciones: ["Cada año","Cada trimestre","Cada mes","Solo cuando hay problemas"],
+    correcta: 2
+  },
+  {
+    seccion: "DECISIONES",
+    texto: "¿Qué distingue al emprendedor profesional según el taller?",
+    opciones: ["Tener varios negocios al mismo tiempo","Llevar el control financiero en la cabeza","Reinvertir todo sin pagarse sueldo","Tomar decisiones basadas en datos reales, no en suposiciones"],
+    correcta: 3
+  },
+  {
+    seccion: "DIAGNÓSTICO",
+    texto: "Antes de cerrar un negocio por falta de ingresos, ¿qué debes hacer primero?",
+    opciones: ["Pedir un préstamo personal inmediatamente","Reducir el precio de todos tus productos","Diagnosticar si el problema es del negocio o de tus gastos personales","Contratar más personal"],
+    correcta: 2
+  },
+  {
+    seccion: "CONCLUSIONES",
+    texto: "¿Cuál de estas afirmaciones es CORRECTA según los aprendizajes del taller?",
+    opciones: ["Facturar mucho equivale a ganar mucho","Un negocio se fortalece sacándole más dinero","El dinero personal puede financiar indefinidamente al negocio","Sin registros no existe gestión financiera real"],
+    correcta: 3
+  },
+  {
+    seccion: "PLAN DE ACCIÓN",
+    texto: "¿Cuál es el primer paso inmediato recomendado en el Plan de Acción del taller?",
+    opciones: ["Definir tu sueldo como propietario","Iniciar registros de ingresos y gastos","Separar las cuentas bancarias del negocio y lo personal","Elaborar un plan de marketing"],
+    correcta: 2
+  }
+];
+
+let actual = 0, respuestas = [], seleccion = null, nombre = "", respondida = false;
+
+function checkName() {
+  const v = document.getElementById("nombre-input").value.trim();
+  document.getElementById("btn-start").disabled = v.length < 3;
+}
+
+function iniciarQuiz() {
+  nombre = document.getElementById("nombre-input").value.trim();
+  actual = 0; respuestas = []; seleccion = null; respondida = false;
+  mostrarPantalla("screen-quiz");
+  renderPregunta();
+}
+
+function mostrarPantalla(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderPregunta() {
+  const q = preguntas[actual];
+  respondida = false; seleccion = null;
+  document.getElementById("progress-bar").style.width = ((actual / preguntas.length) * 100) + "%";
+  document.getElementById("q-counter").textContent = "Pregunta " + (actual + 1) + " de " + preguntas.length;
+  document.getElementById("q-section").textContent = q.seccion;
+  document.getElementById("q-text").textContent = q.texto;
+  const letters = ["A","B","C","D"];
+  const opts = document.getElementById("options");
+  opts.innerHTML = "";
+  q.opciones.forEach((op, i) => {
+    const d = document.createElement("div");
+    d.className = "opt";
+    d.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${op}</div>`;
+    d.onclick = () => seleccionarOpcion(i);
+    opts.appendChild(d);
+  });
+  const btn = document.getElementById("btn-next");
+  btn.classList.remove("visible");
+  btn.textContent = actual < preguntas.length - 1 ? "Siguiente →" : "Ver resultado";
+}
+
+function seleccionarOpcion(i) {
+  if (respondida) return;
+  respondida = true; seleccion = i;
+  respuestas.push(i);
+  const q = preguntas[actual];
+  const opts = document.getElementById("options").children;
+  for (let k = 0; k < opts.length; k++) {
+    opts[k].classList.add("bloqueada");
+    if (k === q.correcta) opts[k].classList.add("correct");
+    else if (k === i) opts[k].classList.add("wrong");
+  }
+  document.getElementById("btn-next").classList.add("visible");
+}
+
+function siguientePregunta() {
+  if (!respondida) return;
+  actual++;
+  if (actual < preguntas.length) renderPregunta();
+  else mostrarResultado();
+}
+
+function mostrarResultado() {
+  let correctas = 0;
+  respuestas.forEach((r, i) => { if (r === preguntas[i].correcta) correctas++; });
+  const pct = Math.round((correctas / preguntas.length) * 100);
+  const aprobado = pct >= 70;
+
+  mostrarPantalla("screen-result");
+  const hero = document.getElementById("result-hero");
+  hero.className = "result-hero " + (aprobado ? "pass" : "fail");
+  document.getElementById("result-emoji").textContent = aprobado ? "🏆" : "📚";
+  document.getElementById("result-titulo").textContent = aprobado ? "¡Felicidades, aprobaste!" : "No alcanzaste el puntaje mínimo";
+  document.getElementById("result-pct").innerHTML = pct + '<span>%</span>';
+  document.getElementById("result-sub").textContent = aprobado
+    ? "Has demostrado dominio de los conceptos del taller FINANSAMI."
+    : "Necesitas mínimo 70% para aprobar. Repasa el material e inténtalo de nuevo.";
+
+  document.getElementById("res-correctas").textContent = correctas + " de 15";
+  document.getElementById("res-incorrectas").textContent = (15 - correctas) + " de 15";
+  document.getElementById("res-puntaje").textContent = pct + "%";
+  const resEl = document.getElementById("res-resultado");
+  resEl.textContent = aprobado ? "APROBADO" : "NO APROBADO";
+  resEl.style.color = aprobado ? "#22c55e" : "#ef4444";
+
+  if (aprobado) document.getElementById("btn-cert").style.display = "block";
+  window._result = { correctas, pct };
+}
+
+function generarCertificado() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const W = 297, H = 210;
+
+  // Fondo negro
+  doc.setFillColor(20, 20, 20);
+  doc.rect(0, 0, W, H, "F");
+
+  // Bordes amarillos
+  doc.setFillColor(245, 197, 24);
+  doc.rect(0, 0, W, 5, "F");
+  doc.rect(0, H - 5, W, 5, "F");
+  doc.rect(0, 0, 5, H, "F");
+  doc.rect(W - 5, 0, 5, H, "F");
+
+  // Esquinas decorativas
+  doc.setDrawColor(245, 197, 24);
+  doc.setLineWidth(0.5);
+  [[14,14],[W-14,14],[14,H-14],[W-14,H-14]].forEach(([x,y]) => {
+    doc.circle(x, y, 3, "F");
+  });
+
+  // Logo F
+  doc.setFillColor(245, 197, 24);
+  doc.roundedRect(14, 18, 28, 28, 4, 4, "F");
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(18);
+  doc.setTextColor(20, 20, 20);
+  doc.text("F", 28, 36, { align: "center" });
+
+  // Nombre marca
+  doc.setFontSize(20);
+  doc.setTextColor(245, 197, 24);
+  doc.text("FINANSAMI", 50, 30);
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(8);
+  doc.setTextColor(150, 150, 150);
+  doc.text("Éxito y Triunfo", 50, 37);
+
+  // Título certificado
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(10);
+  doc.setTextColor(180, 180, 180);
+  doc.text("C E R T I F I C A D O   D E   A P R O B A C I Ó N", W / 2, 58, { align: "center" });
+
+  // Línea decorativa
+  doc.setDrawColor(245, 197, 24);
+  doc.setLineWidth(0.4);
+  doc.line(W / 2 - 55, 62, W / 2 + 55, 62);
+
+  // Texto intro
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(12);
+  doc.setTextColor(180, 180, 180);
+  doc.text("Este certificado acredita que", W / 2, 76, { align: "center" });
+
+  // Nombre participante
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(30);
+  doc.setTextColor(255, 255, 255);
+  doc.text(nombre, W / 2, 95, { align: "center" });
+
+  // Subrayado nombre
+  doc.setDrawColor(245, 197, 24);
+  doc.setLineWidth(0.6);
+  const nw = doc.getTextWidth(nombre);
+  doc.line(W / 2 - nw / 2, 99, W / 2 + nw / 2, 99);
+
+  // Texto completó
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(11);
+  doc.setTextColor(180, 180, 180);
+  doc.text("completó satisfactoriamente el taller", W / 2, 111, { align: "center" });
+
+  // Nombre taller
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(14);
+  doc.setTextColor(245, 197, 24);
+  doc.text("Finanzas Personales vs. Finanzas del Negocio", W / 2, 123, { align: "center" });
+
+  // Puntaje
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(10);
+  doc.setTextColor(150, 150, 150);
+  doc.text(
+    "con un puntaje de " + window._result.pct + "% — " + window._result.correctas + " de 15 respuestas correctas",
+    W / 2, 133, { align: "center" }
+  );
+
+  // Sello central
+  doc.setFillColor(245, 197, 24);
+  doc.circle(W / 2, 162, 13, "F");
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(18);
+  doc.setTextColor(20, 20, 20);
+  doc.text("✓", W / 2, 167.5, { align: "center" });
+
+  // Fecha y firma
+  const fecha = new Date().toLocaleDateString("es-PE", { year: "numeric", month: "long", day: "numeric" });
+  doc.setDrawColor(60, 60, 60);
+  doc.setLineWidth(0.3);
+  doc.line(55, 167, 115, 167);
+  doc.line(182, 167, 242, 167);
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text("Fecha de emisión", 85, 172, { align: "center" });
+  doc.text("FINANSAMI – Certificación Oficial", 212, 172, { align: "center" });
+
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(9);
+  doc.setTextColor(220, 220, 220);
+  doc.text(fecha, 85, 179, { align: "center" });
+  doc.text("Finanzas Personales vs. Negocio", 212, 179, { align: "center" });
+
+  doc.save("Certificado_FINANSAMI_" + nombre.replace(/ /g, "_") + ".pdf");
+}
+
+function reiniciar() {
+  actual = 0; respuestas = []; seleccion = null; nombre = ""; respondida = false;
+  document.getElementById("nombre-input").value = "";
+  document.getElementById("btn-start").disabled = true;
+  document.getElementById("btn-cert").style.display = "none";
+  mostrarPantalla("screen-inicio");
+}
+</script>
+</body>
+</html>
